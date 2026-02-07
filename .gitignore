@@ -1,0 +1,8 @@
+__pycache__/
+*.h5
+*.png
+.env
+.ipynb_checkpoints/
+vnv/
+env/
+.vscode/

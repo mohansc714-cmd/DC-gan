@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MNIST DCGAN Generator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="glass-card">
+            <h1>MNIST DCGAN</h1>
+            <p class="subtitle">Deep Convolutional Generative Adversarial Network</p>
+            
+            <div class="image-display" id="imageDisplay">
+                <div class="loader" id="loader"></div>
+                <div class="placeholder-text" id="placeholder">Generated image will appear here</div>
+                <img id="generatedImg" src="" alt="Generated Digit">
+            </div>
+
+            <div class="controls">
+                <button id="generateBtn">Generate New Digit</button>
+            </div>
+            
+            <p id="statusMsg" style="margin-top: 1.5rem; font-size: 0.85rem; color: #ef4444;"></p>
+        </div>
+    </div>
+
+    <script>
+        const generateBtn = document.getElementById('generateBtn');
+        const generatedImg = document.getElementById('generatedImg');
+        const loader = document.getElementById('loader');
+        const placeholder = document.getElementById('placeholder');
+        const statusMsg = document.getElementById('statusMsg');
+
+        generateBtn.addEventListener('click', async () => {
+            // UI State
+            generateBtn.disabled = true;
+            loader.style.display = 'block';
+            placeholder.style.display = 'none';
+            generatedImg.style.display = 'none';
+            statusMsg.innerText = '';
+
+            try {
+                const response = await fetch('/generate', {
+                    method: 'POST'
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    statusMsg.innerText = data.error;
+                } else {
+                    generatedImg.src = 'data:image/png;base64,' + data.image;
+                    generatedImg.style.display = 'block';
+                    generatedImg.classList.add('fade-in');
+                }
+            } catch (err) {
+                statusMsg.innerText = 'Error connecting to the server.';
+                console.error(err);
+            } finally {
+                generateBtn.disabled = false;
+                loader.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
